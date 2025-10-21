@@ -71,10 +71,6 @@ def data_out(cbdat, path=None, include_constants=False):
             raise ValueError(('File extension does not match available output\n' +
                               "options. Should be one of 'csv', 'html', 'xls',\n" +
                               "'pkl' (pickle) or 'tex' (LaTeX)."))
-        try:
-            _ = getattr(out, fdict[fmt])(path, index=None)
-        except TypeError:
-            _ = getattr(out, fdict[fmt])(path)
 
     return out
 
