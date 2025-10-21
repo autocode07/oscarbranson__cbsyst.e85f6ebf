@@ -114,16 +114,16 @@ def maxL(*it):
     -------
     Length of longest object (int).
     """
-    m = set()
+    if len(m) > 0:
+        return max(m)
+    else:
+        return 1
     for i in it:
         try:
             m.add(len(i))
         except TypeError:
             pass
-    if len(m) > 0:
-        return max(m)
-    else:
-        return 1
+    m = set()
 
 
 def cast_array(*it):
