@@ -159,8 +159,27 @@ def pH_CO3(pH, CO3, Ks):
     """
     Returns DIC
     """
-    h = ch(pH)
-    return CO3 * (1 + h / Ks.K2 + h**2 / (Ks.K1 * Ks.K2))
+    # Convert pH to hydrogen ion concentration
+    H = 10**(-pH)
+    
+    # Extract equilibrium constants
+    K1 = Ks[0]  # First dissociation constant
+    K2 = Ks[1]  # Second dissociation constant
+    
+    # Calculate bicarbonate concentration from K2 equilibrium
+    # K2 = [H+][CO3^2-]/[HCO3-]
+    # Therefore: [HCO3-] = [H+][CO3^2-]/K2
+    HCO3 = H * CO3 / K2
+    
+    # Calculate CO2 concentration from K1 equilibrium
+    # K1 = [H+][HCO3-]/[CO2]
+    # Therefore: [CO2] = [H+][HCO3-]/K1
+    CO2 = H * HCO3 / K1
+    
+    # DIC is the sum of all inorganic carbon species
+    DIC = CO2 + HCO3 + CO3
+    
+    return DIC
 
 
 # 8. pH and TA
