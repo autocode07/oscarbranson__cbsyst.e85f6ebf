@@ -294,9 +294,9 @@ def CO3_DIC(CO3, DIC, Ks):
 
 
 def zero_CO3_DIC(h, CO3, DIC, K1, K2):
-    # Roots: one pos, one neg. Use neg.
-    LH = CO3 * (1 + h / K2 + h**2 / (K1 * K2))
-    RH = DIC
+    # Roots: one positive, one negative. Use positive.
+    LH = CO3 * (h**2 + K1 * h + K1 * K2)
+    RH = DIC * K1 * K2
     return LH - RH
 
 
