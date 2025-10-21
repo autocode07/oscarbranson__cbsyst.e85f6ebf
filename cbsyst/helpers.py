@@ -29,54 +29,54 @@ def data_out(cbdat, path=None, include_constants=False):
     * Saves file (if specified)
 
     """
-
-    cols = ['pH', 'DIC', 'fCO2', 'pCO2', 'CO2', 'HCO3', 'CO3',
-            'TA', 'BT', 'BO3', 'BO4',
-            'dBT', 'dBO3', 'dBO4', 'ABT', 'ABO3', 'ABO4',
-            'T', 'S', 'P', 'Ca', 'Mg']
-
-    consts = ['K0', 'K1', 'K2', 'KB', 'KW', 'KSO4',
-              'KspA', 'KspC']
-
-    size = cbdat.pH.size
-    out = pd.DataFrame(index=range(size))
-
-    for c in cols:
-        if c in cbdat and cbdat[c] is not None:
-            if (np.ndim(cbdat[c]) == 1) & (cbdat[c].size == 1):
-                cbdat[c] = cbdat[c][0]
-            if c in cbdat:
-                out.loc[:, c] = cbdat[c]
-
-    if include_constants:
-        for c in consts:
-            if c in cbdat.Ks and cbdat.Ks[c] is not None:
-                if (np.ndim(cbdat.Ks[c]) == 1) & (cbdat.Ks[c].size == 1):
-                    cbdat.Ks[c] = cbdat.Ks[c][0]
-                out.loc[:, 'p' + c] = -np.log10(cbdat.Ks[c])
-        if 'alphaB' in cbdat and cbdat.alphaB is not None:
-            if (np.ndim(cbdat.alphaB) == 1) & (cbdat.alphaB.size == 1):
-                cbdat.alphaB = cbdat.alphaB[0]
-            out.loc[:, 'alphaB'] = cbdat.alphaB
-
-    if path is not None:
-        fmt = path.split('.')[-1]
-        fdict = {'csv': 'to_csv',
-                 'html': 'to_html',
-                 'xls': 'to_excel',
-                 'pkl': 'to_pickle',
-                 'tex': 'to_latex'}
-
-        if fmt not in fdict:
-            raise ValueError(('File extension does not match available output\n' +
-                              "options. Should be one of 'csv', 'html', 'xls',\n" +
-                              "'pkl' (pickle) or 'tex' (LaTeX)."))
+    # Convert cbdat to dictionary if it's a Bunch
+    if isinstance(cbdat, Bunch):
+        data_dict = dict(cbdat)
+    else:
+        data_dict = cbdat.copy()
+    
+    # Filter out constants if not requested
+    if not include_constants:
+        filtered_dict = {}
+        for key, value in data_dict.items():
+            # Exclude keys that contain 'pK' or 'alpha' (case-insensitive)
+            if not ('pk' in key.lower() or 'alpha' in key.lower()):
+                filtered_dict[key] = value
+        data_dict = filtered_dict
+    
+    # Convert to DataFrame
+    # Handle case where values might be arrays with uncertainties
+    df_data = {}
+    for key, value in data_dict.items():
         try:
-            _ = getattr(out, fdict[fmt])(path, index=None)
-        except TypeError:
-            _ = getattr(out, fdict[fmt])(path)
-
-    return out
+            # Try to get nominal values if uncertainties are present
+            df_data[key] = unp.nominal_values(value)
+        except (AttributeError, TypeError):
+            # If no uncertainties or other type, use as is
+            df_data[key] = value
+    
+    df = pd.DataFrame(df_data)
+    
+    # Save to file if path is provided
+    if path is not None:
+        # Get file extension to determine format
+        ext = path.split('.')[-1].lower()
+        
+        if ext == 'csv':
+            df.to_csv(path, index=False)
+        elif ext == 'xls' or ext == 'xlsx':
+            df.to_excel(path, index=False)
+        elif ext == 'html':
+            df.to_html(path, index=False)
+        elif ext == 'tex':
+            df.to_latex(path, index=False)
+        elif ext == 'pkl':
+            df.to_pickle(path)
+        else:
+            # Default to CSV if extension not recognized
+            df.to_csv(path, index=False)
+    
+    return df
 
 
 # Programmatic helpers for code elsewhere
