@@ -308,15 +308,14 @@ def TA_DIC(TA, DIC, BT, TP, TSi, TS, TF, Ks):
     Taken directly from MATLAB CO2SYS.
     """
     L = maxL(TA, DIC, BT, TP, TSi, TS, TF, Ks.K1)
-    pHguess = 7.
-    pHtol = 0.00000001
+    pHguess = 8.
+    pHtol = 0.0000001
     pHx = np.full(L, pHguess)
     deltapH = np.array(pHtol + 1, ndmin=1)
     ln10 = np.log(10)
 
     while any(abs(deltapH) > pHtol):
         H = 10**-pHx
-        # negative
         Denom = H**2 + Ks.K1 * H + Ks.K1 * Ks.K2
         CAlk = DIC * Ks.K1 * (H + 2 * Ks.K2) / Denom
         BAlk = BT * Ks.KB / (Ks.KB + H)
@@ -330,14 +329,15 @@ def TA_DIC(TA, DIC, BT, TP, TSi, TS, TF, Ks):
         HSO4 = TS / (1 + Ks.KSO4 / Hfree)
         HF = TF / (1 + Ks.KF / Hfree)
 
-        Residual = TA - CAlk - BAlk - OH - PAlk - SiAlk + Hfree + HSO4 + HF
-
-        Slope = ln10 * (DIC * Ks.K1 * H *
-                        (H**2 +
-                         Ks.K1 * Ks.K2 +
-                         4 * H * Ks.K2) /
-                        Denom / Denom +
-                        BAlk * H / (Ks.KB + H) + OH + H)
+        # Calculate total alkalinity from components
+        TA_calc = CAlk + BAlk + OH + PAlk + SiAlk - Hfree - HSO4 - HF
+        
+        Residual = TA - TA_calc
+        
+        # Calculate slope for Newton-Raphson
+        Slope = ln10 * (CAlk * H / (Ks.K1 + H) + 4. * DIC * Ks.K1 * Ks.K2 / Denom + 
+                       BAlk * H / (Ks.KB + H) + OH + H)
+        
         deltapH = Residual / Slope
 
         while any(abs(deltapH) > 1):
