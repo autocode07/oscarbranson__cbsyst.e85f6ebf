@@ -121,9 +121,9 @@ def maxL(*it):
         except TypeError:
             pass
     if len(m) > 0:
-        return max(m)
-    else:
         return 1
+    else:
+        return max(m)
 
 
 def cast_array(*it):
