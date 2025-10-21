@@ -455,13 +455,6 @@ def ABsys(pHtot=None,
     if ps.dBO4 is None:
         ps.dBO4 = A11_2_d11(ps.ABO4)
 
-    for k in ['ABO3', 'ABO4', 'ABT', 'Ca',
-              'H', 'Mg', 'S', 'T', 'alphaB',
-              'dBO3', 'dBO4', 'dBT', 'pHtot']:
-        if not isinstance(ps[k], np.ndarray):
-            # convert all outputs to (min) 1D numpy arrays.
-            ps[k] = np.array(ps[k], ndmin=1)
-
     # remove some superfluous outputs
     rem = ['pdict']
     for r in rem:
