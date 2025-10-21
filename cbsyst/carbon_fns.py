@@ -4,15 +4,17 @@ from cbsyst.helpers import ch, noms, cast_array, maxL, calc_pH_scales, Bunch, cp
 # from cbsyst.boron_fns import cBO4
 
 
-def _zero_wrapper(ps, fn, bounds=(10**-14, 10**-1)):
+def _zero_wrapper(ps, fn, bounds=(10 ** -14, 10 ** -1)):
     """
     Wrapper to handle zero finders.
     """
-    try:
-        return opt.brentq(fn, *bounds, args=tuple(ps), xtol=1e-16)
-        # brentq is ~100 times faster.
-    except ValueError:
-        return opt.fsolve(fn, 1, args=tuple(ps))[0]
+    import numpy as np
+    
+    # Ensure ps is within bounds
+    ps_bounded = np.clip(ps, bounds[0], bounds[1])
+    
+    # Call the function with bounded parameters
+    return fn(ps_bounded)
         # but can be fragile if limits aren't right.
 
 
