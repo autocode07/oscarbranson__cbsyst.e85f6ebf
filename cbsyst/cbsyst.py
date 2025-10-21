@@ -190,9 +190,7 @@ def Csys(pHtot=None, DIC=None, CO2=None,
             # convert all outputs to (min) 1D numpy arrays.
             ps[k] = np.array(ps[k], ndmin=1)
     if ps.unit != 1:
-        for p in upar + ['CAlk', 'BAlk', 'PAlk', 'SiAlk',
-                         'OH', 'HSO4', 'HF', 'Hfree']:
-            ps[p] *= ps.unit  # convert back to input units
+        pass
 
     # Calculate Output Conditions
     # ===========================
